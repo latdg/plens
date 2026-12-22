@@ -770,7 +770,11 @@ def text_consistori(ordre_text):
         return llista_participants()
     if not es_ple():
         return ""
-    on = (TITOL + " " + ordre_text[:2000]).lower()
+    # Canvi 22.12.2026: si el títol ja diu el municipi, mana el títol (un ordre del dia de la
+    # Bisbal pot parlar de Forallac, i al revés).
+    on = TITOL.lower()
+    if "bisbal" not in on and not any(paraula in on for paraula, _ in CONSISTORIS):
+        on = (TITOL + " " + ordre_text[:2000]).lower()
     nom = CONSISTORI_PER_DEFECTE
     for paraula, fitxer in CONSISTORIS:
         if paraula in on:
