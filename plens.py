@@ -456,6 +456,99 @@ def parlants():
 # Canvi 11.10.2026: qui parla, tros a tros (en paral·lel). A més dels torns, es
 # desa una «empremta» (embedding) de cada veu, per poder saber després quines
 # veus de trossos diferents són la mateixa persona.
+# -----------------------------------------------------------------------------
+# VEUS DE REFERÈNCIA (canvi 22.12.2026)
+# A alguns ajuntaments (Forallac) l'alcalde no dona la paraula pel nom i del text no
+# es pot saber qui parla. Si hi ha veus/<municipi>.txt (talls d'àudio de plens amb el
+# nom de qui hi parla), cada veu es compara amb aquests talls. Sense el fitxer (la
+# Bisbal), tot va igual que abans. No es desa cap empremta de veu: es calculen cada cop.
+# -----------------------------------------------------------------------------
+VEUS_MINIM = 0.65        # la mateixa persona dona 0,70-0,95; persones diferents, fins a 0,64
+VEUS_MARGE = 0.15        # diferència mínima amb la segona persona més semblant
+
+
+def fitxer_veus():
+    titol = TITOL.lower()
+    for paraula, fitxer in CONSISTORIS:
+        if paraula in titol and os.path.exists(os.path.join("veus", fitxer + ".txt")):
+            return os.path.join("veus", fitxer + ".txt")
+    return ""
+
+
+def llegir_veus():
+    """[(camí del tall, nom)] del municipi del ple ([] si no n'hi ha)."""
+    cami = fitxer_veus()
+    if not cami or not es_ple():
+        return []
+    llista = []
+    with open(cami, encoding="utf-8") as f:
+        for l in f:
+            if "|" in l and not l.strip().startswith("#"):
+                fitxer, nom = [x.strip() for x in l.split("|")[:2]]
+                llista.append((os.path.join(cami[:-4], fitxer), nom))
+    return llista
+
+
+def comparar_veus(wav, torns, desfasament):
+    """{etiqueta: {nom: semblança}} de les veus d'un tros amb els talls de referència."""
+    veus = llegir_veus()
+    if not veus:
+        return {}
+    import numpy as np
+    import torch
+    from pyannote.audio import Model
+    model = Model.from_pretrained("pyannote/wespeaker-voxceleb-resnet34-LM", use_auth_token=HF_TOKEN).eval()
+    mida = 3 * 16000
+
+    def so(cami):
+        p = subprocess.run(["ffmpeg", "-loglevel", "error", "-i", cami, "-ac", "1", "-ar", "16000", "-f", "f32le", "-"],
+                           capture_output=True, check=True)
+        return torch.from_numpy(np.frombuffer(p.stdout, dtype=np.float32).copy())
+
+    def empremta(x, intervals):
+        finestres = []
+        for a, b in intervals:
+            while a + 3 <= b and len(finestres) < 200:
+                w = x[int(a * 16000):int(a * 16000) + mida]
+                if len(w) == mida and float(w.pow(2).mean().sqrt()) > 0.004:
+                    finestres.append(w)
+                a += 1.5
+        if not finestres:
+            return None
+        trossos = []
+        with torch.inference_mode():
+            for k in range(0, len(finestres), 64):
+                trossos.append(model(torch.stack(finestres[k:k + 64])[:, None, :]).numpy())
+        e = np.concatenate(trossos)
+        e = (e / np.linalg.norm(e, axis=1, keepdims=True)).mean(0)
+        return e / np.linalg.norm(e)
+
+    referencies = {}
+    for cami, nom in veus:
+        x = so(cami)
+        e = empremta(x, [(0, len(x) / 16000)])
+        if e is not None:
+            referencies.setdefault(nom, []).append(e)
+    x = so(wav)
+    intervals = {}
+    for t in torns:
+        intervals.setdefault(t["p"], []).append((t["s"] - desfasament, t["e"] - desfasament))
+    resultat = {}
+    for etiqueta, llista in intervals.items():
+        e = empremta(x, llista)
+        if e is not None:
+            resultat[etiqueta] = {nom: round(max(float(e @ r) for r in rs), 3) for nom, rs in referencies.items()}
+    return resultat
+
+
+def nom_per_la_veu(semblances):
+    """El nom si la coincidència és clara; si no, ""."""
+    ordre = sorted(semblances.items(), key=lambda x: -x[1])
+    if ordre and ordre[0][1] >= VEUS_MINIM and (len(ordre) < 2 or ordre[0][1] - ordre[1][1] >= VEUS_MARGE):
+        return ordre[0][0]
+    return ""
+
+
 def parlants_tros(n):
     sortida = os.path.join(TREBALL, "parlants_%02d.json" % n)
     resultat = {"i": n, "torns": [], "empremtes": {}, "error": ""}
@@ -477,6 +570,12 @@ def parlants_tros(n):
             if empremtes is not None and k < len(empremtes) and np.all(np.isfinite(empremtes[k])):
                 resultat["empremtes"][etiqueta] = [round(float(x), 5) for x in empremtes[k]]
         print("Tros %d: %d torns, %d veus" % (n, len(resultat["torns"]), len(resultat["empremtes"])))
+        try:   # canvi 22.12.2026: veus de referència, si el municipi en té
+            resultat["semblances"] = comparar_veus(tros["fitxer"], resultat["torns"], tros["inici"])
+            for etiqueta, d in resultat["semblances"].items():
+                print("  %s -> %s %s" % (etiqueta, nom_per_la_veu(d) or "?", d))
+        except Exception as e:
+            print("::warning::Veus de referència: %s" % e)
     except Exception as e:
         print("::warning::Tros %d: no s'ha pogut identificar qui parla: %s" % (n, e))
         resultat["error"] = str(e)[:300]
@@ -495,6 +594,7 @@ def ajuntar_parlants(fitxers):
     from scipy.cluster.hierarchy import linkage, fcluster
 
     claus, vectors, torns_bruts, errors = [], [], [], []
+    nom_de = {}      # canvi 22.12.2026: (tros, etiqueta) -> nom per la veu de referència
     for cami in sorted(fitxers):
         d = llegir_json(cami, {})
         if d.get("error"):
@@ -504,6 +604,9 @@ def ajuntar_parlants(fitxers):
             vectors.append(v)
         for t in d.get("torns") or []:
             torns_bruts.append((d.get("i"), t))
+        for etiqueta, semblances in (d.get("semblances") or {}).items():
+            if nom_per_la_veu(semblances):
+                nom_de[(d.get("i"), etiqueta)] = nom_per_la_veu(semblances)
 
     if not vectors:
         return {"torns": [], "error": "cap tros amb veus identificades" + ("; " + "; ".join(errors) if errors else "")}
@@ -533,6 +636,12 @@ def ajuntar_parlants(fitxers):
     if len(valides) < len(claus):
         print("Parlants per trossos: %d empremtes no vàlides (es deixen sense ajuntar)" % (len(claus) - len(valides)))
 
+    # Canvi 22.12.2026: les veus reconegudes de la mateixa persona van juntes i amb el nom.
+    noms_veu = {}
+    for clau, nom in nom_de.items():
+        global_de[clau] = "R_" + nom
+        noms_veu["R_" + nom] = nom
+
     torns = []
     for i, t in torns_bruts:
         g = global_de.get((i, t["p"]))
@@ -540,7 +649,7 @@ def ajuntar_parlants(fitxers):
             torns.append({"s": t["s"], "e": t["e"], "p": g})
     torns.sort(key=lambda t: t["s"])
     print("Parlants per trossos: %d veus locals -> %d persones" % (len(claus), len(set(global_de.values()))))
-    return {"torns": torns, "error": ("; ".join(errors) if errors and not torns else "")}
+    return {"torns": torns, "noms": noms_veu, "error": ("; ".join(errors) if errors and not torns else "")}
 
 
 # -----------------------------------------------------------------------------
@@ -1325,12 +1434,23 @@ def unir():
             print("::warning::Identificació de parlants: %s" % e)
             capcalera.append("⚠️ No s'han pogut posar els noms dels parlants (" + str(e)[:150] + ").")
 
+    # Canvi 22.12.2026: els noms per la veu de referència manen sobre els deduïts del text. I si
+    # d'un regidor en tenim la veu, no se li atribueix cap altra veu que no hi coincideixi.
+    if diar.get("noms"):
+        amb_veu = {nom for _, nom in llegir_veus()}
+        detalls = {p["nom"]: p.get("detall") or "" for p in persones}
+        identificats = {k: d for k, d in identificats.items() if d["nom"] not in amb_veu}
+        for etiqueta, nom in diar["noms"].items():
+            if etiqueta in noms:
+                identificats[noms[etiqueta]] = {"nom": nom, "detall": detalls.get(nom, "")}
+
     if identificats:
         noms_finals = {}
         for etiqueta_pyannote, parlant in noms.items():
             noms_finals[etiqueta_pyannote] = identificats[parlant]["nom"] if parlant in identificats else parlant
         cos = muntar_blocs(noms_finals)
-        llegenda = ["🗣️ Qui és qui (identificat amb Gemini pel que es diu a la gravació; revisa-ho):"]
+        llegenda = ["🗣️ Qui és qui (identificat " + ("per la veu i " if diar.get("noms") else "") +
+                    "amb Gemini pel que es diu a la gravació; revisa-ho):"]
         # Canvi 11.10.2026: si dues veus són la mateixa persona (l'eina de veus de vegades
         # en separa una en dues), surt una sola vegada: «Joan Corney — ponent (Parlants 2 i 3)».
         per_nom = {}

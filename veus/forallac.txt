@@ -1,0 +1,15 @@
+# Veus de referència del ple de Forallac — La TdG · 22.12.2026
+# Talls d'àudio dels plens públics, un per línia: fitxer (carpeta veus/forallac/) | nom com al consistori.
+# El bot compara cada veu del ple amb aquests talls i, si coincideix clarament, hi posa el nom.
+# D'on surten: plens del 26.02.2026 (contrastat amb l'acta) i del 20.11.2026.
+# Falten: Jaume Mont Poch, Marta Chicot Salgas, Clara Ruiz Delgado i Núria Martín Pellicer.
+josep-sala-1.mp3 | Josep Sala Leal
+josep-sala-2.mp3 | Josep Sala Leal
+agnes-gasull-1.mp3 | Agnès Gasull Costa
+agnes-gasull-2.mp3 | Agnès Gasull Costa
+josep-masgrau-1.mp3 | Josep Masgrau Ponsatí
+josep-masgrau-2.mp3 | Josep Masgrau Ponsatí
+carles-frigola-1.mp3 | Carles Frigola Doblado
+carles-frigola-2.mp3 | Carles Frigola Doblado
+olga-galceran-1.mp3 | Olga Galceran Flores
+olga-galceran-2.mp3 | Olga Galceran Flores
