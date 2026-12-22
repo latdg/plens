@@ -1,0 +1,16 @@
+# Ajuntament de Forallac — composició del ple (9 regidors)
+# Una línia per persona: nom | càrrec | grup | àlies (opcional: com el diuen o com surt mal escrit, separats per comes).
+# Les línies que comencen amb # no es llegeixen.
+# Fonts: forallac.cat/organigrama (22.12.2026) i, per als grups, l'acta del ple del 26.02.2026.
+# Si canvia algú, edita només la seva línia.
+# Equip de govern (6)
+Josep Sala Leal | Alcalde (Urbanisme, Obres Públiques, Ensenyament i Recursos Humans) | Junts pel Poble
+Jaume Mont Poch | 1r tinent d'alcalde (Hisenda, Seguretat i Serveis Municipals-Brigada) | Junts pel Poble
+Olga Galceran Flores | 2a tinenta d'alcalde (Noves Tecnologies, Comunicació, Participació, Cultura, Igualtat, Ciutadania i Transparència) | Junts pel Poble
+Carles Frigola Doblado | 3r tinent d'alcalde (Promoció Econòmica, Medi Ambient, Sostenibilitat, Patrimoni, Edificis Públics i Món Rural) | Junts pel Poble
+Marta Chicot Salgas | Regidora de Turisme, Festes, Fires i Activitats | Junts pel Poble
+Clara Ruiz Delgado | Regidora de Joventut, Esports, Sanitat, Serveis Socials, Mobiliari Urbà i Senyalització | Junts pel Poble
+# Oposició (3)
+Agnès Gasull Costa | Regidora de l'oposició | Tots som Forallac-ERC
+Núria Martín Pellicer | Regidora de l'oposició | Tots som Forallac-ERC
+Josep Masgrau Ponsatí | Regidor de l'oposició | Tots som Forallac-ERC
