@@ -1,5 +1,6 @@
 name: Prova de veus
 on: { push: { branches: [prova-veus] } }
+permissions: { contents: write }
 jobs:
   prova:
     runs-on: ubuntu-latest
@@ -7,16 +8,17 @@ jobs:
     env: { HF_TOKEN: "${{ secrets.HF_TOKEN }}" }
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.11" }
-      - uses: actions/cache/restore@v4
-        with: { path: ~/.cache/huggingface, key: whisper-turbo }
       - run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-          pip install -q "torch==2.5.1" "torchaudio==2.5.1" --index-url https://download.pytorch.org/whl/cpu
-          printf 'torch==2.5.1\ntorchaudio==2.5.1\n' > /tmp/f.txt
-          pip install -q -c /tmp/f.txt "pyannote.audio==3.3.2" "numpy<2" "huggingface_hub<0.27" "av==14.2.0" "faster-whisper>=1.1"
-          curl -sfL --http1.1 --retry 4 --retry-all-errors -o nov.mp3 https://github.com/latdg/plens/releases/download/ple-2026-11-20-f20261120pe/Ple_Forallac_2026-11-20.mp3
-          python prova/baixa.py https://forallac.cat/wp-content/uploads/2026/02/20260226_po.mp3 feb.mp3
-          for f in nov feb; do ffmpeg -loglevel error -y -i $f.mp3 -ac 1 -ar 16000 $f.wav; done
-      - run: python prova/prova.py
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; pip install -q requests
+          curl -sfL -o nov.mp3 https://github.com/latdg/plens/releases/download/ple-2026-11-20-f20261120pe/Ple_Forallac_2026-11-20.mp3
+          python3 prova/baixa.py https://forallac.cat/wp-content/uploads/2026/02/20260226_po.mp3 feb.mp3
+          mkdir -p veus/forallac
+          t() { ffmpeg -loglevel error -y -ss $2 -t $3 -i $1.mp3 -ac 1 -ar 16000 -b:a 48k veus/forallac/$4.mp3; }
+          t nov 1507 60 josep-sala-1; t nov 1239 50 josep-sala-2
+          t feb 1429 58 agnes-gasull-1; t nov 1176 60 agnes-gasull-2
+          t feb 1631 60 josep-masgrau-1; t feb 1724 60 josep-masgrau-2
+          t nov 366 32 carles-frigola-1; t nov 2778 26 carles-frigola-2
+          t feb 1419 10 olga-galceran-1; t nov 1439 9 olga-galceran-2
+          ls -la veus/forallac
+          git config user.name "La TdG"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add veus; git commit -qm "Veus [skip ci]"; git push -q
