@@ -16,7 +16,7 @@ jobs:
           pip install -q "torch==2.5.1" "torchaudio==2.5.1" --index-url https://download.pytorch.org/whl/cpu
           printf 'torch==2.5.1\ntorchaudio==2.5.1\n' > /tmp/f.txt
           pip install -q -c /tmp/f.txt "pyannote.audio==3.3.2" "numpy<2" "huggingface_hub<0.27" "av==14.2.0" "faster-whisper>=1.1"
-          curl -sfL -o nov.mp3 https://github.com/latdg/plens/releases/download/ple-2026-11-20-f20261120pe/Ple_Forallac_2026-11-20.mp3
-          curl -sfL -A "Mozilla/5.0 (compatible; LaTdG-plens)" -o feb.mp3 https://forallac.cat/wp-content/uploads/2026/02/20260226_po.mp3
+          curl -sfL --http1.1 --retry 4 --retry-all-errors -o nov.mp3 https://github.com/latdg/plens/releases/download/ple-2026-11-20-f20261120pe/Ple_Forallac_2026-11-20.mp3
+          curl -sfL --http1.1 --retry 4 --retry-all-errors -A "Mozilla/5.0 (compatible; LaTdG-plens)" -o feb.mp3 https://forallac.cat/wp-content/uploads/2026/02/20260226_po.mp3
           for f in nov feb; do ffmpeg -loglevel error -y -i $f.mp3 -ac 1 -ar 16000 $f.wav; done
       - run: python prova/prova.py
