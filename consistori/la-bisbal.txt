@@ -1,15 +1,15 @@
 # Ajuntament de la Bisbal d'Empordà — composició del ple (17 regidors)
 # Una línia per persona: nom | càrrec | grup | àlies (opcional: com el diuen o com surt mal escrit, separats per comes).
 # Les línies que comencen amb # no es llegeixen.
-# Font: labisbal.cat/regidors (10.10.2026). Si canvia algú, edita només la seva línia.
+# Fonts: labisbal.cat/regidors (10.10.2026) i, per a les àrees de govern, la reestructuració de finals de desembre del 2026 (actualitzat el 02.01.2027). Si canvia algú, edita només la seva línia.
 # Equip de govern (7): PSC - Independents per la Bisbal - CP i Compromís x la Bisbal - Junts.
-Òscar Aparicio Pedrosa | Alcalde | PSC - Independents per la Bisbal - CP
-Eva Rovira Anglada | 1a tinenta d'alcalde i regidora de Recursos Humans | Compromís x la Bisbal - Junts
-Soledad Tejero Gómez | Regidora de l'equip de govern | PSC - Independents per la Bisbal - CP
-Dolors Molina Carrillo | Regidora de l'equip de govern | PSC - Independents per la Bisbal - CP
-Francesc Vidal Rodríguez | Regidor de l'equip de govern | PSC - Independents per la Bisbal - CP
-Martí Pérez Roca | Regidor de l'equip de govern | Compromís x la Bisbal - Junts
-Josep Maria Plaja Solà | Regidor de l'equip de govern | Compromís x la Bisbal - Junts
+Òscar Aparicio Pedrosa | Alcalde (Hisenda, Seguretat, Ocupació i Urbanisme) | PSC - Independents per la Bisbal - CP
+Eva Rovira Anglada | 1a tinenta d'alcalde i regidora de Cultura, Via Pública i Atenció Ciutadana | Compromís x la Bisbal - Junts
+Soledad Tejero Gómez | Regidora de Joventut i Gent Gran | PSC - Independents per la Bisbal - CP
+Dolors Molina Carrillo | Regidora d'Educació, Igualtat, Geriàtric i Terracotta Museu | PSC - Independents per la Bisbal - CP
+Francesc Vidal Rodríguez | Regidor d'Esport, Comunicació i TIC | PSC - Independents per la Bisbal - CP
+Martí Pérez Roca | Regidor de Comerç, Turisme i Promoció Econòmica | Compromís x la Bisbal - Junts
+Josep Maria Plaja Solà | Regidor de Medi Ambient, Transició Energètica i Salut Pública | Compromís x la Bisbal - Junts
 # Oposició (10)
 Enric Marquès Serra | Regidor de l'oposició | ERC - AM
 Cristina Matarrodona Jofre | Regidora de l'oposició | ERC - AM | Matarradona
